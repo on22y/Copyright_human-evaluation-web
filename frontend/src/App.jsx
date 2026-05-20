@@ -18,22 +18,24 @@ const STATUS_LABELS = {
 function DecisionRulePanel() {
   return (
     <div className="guideline-panel">
-      <div className="guideline-header">📖 Decision Rule — What should be preserved in this sentence, and what should be rewritten?</div>
+      <div className="guideline-header">
+        Decision Rule — What should be preserved in this sentence, and what should be rewritten?
+      </div>
       <div className="guideline-body">
         <div style={{ flex: 1, minWidth: 200, fontSize: 12, color: '#4b5563', lineHeight: 1.6 }}>
           <div style={{ fontWeight: 700, color: '#3b82f6', marginBottom: 3 }}>F → Factual information is central</div>
-          The core of the sentence is publicly verifiable factual information, and the meaning can be maintained even
-          if the expression is changed.
+          The core of the sentence is publicly verifiable factual information, and the meaning can be maintained even if
+          the expression is changed.
         </div>
         <div style={{ flex: 1, minWidth: 200, fontSize: 12, color: '#4b5563', lineHeight: 1.6 }}>
           <div style={{ fontWeight: 700, color: '#ef4444', marginBottom: 3 }}>E → Expressive elements are central</div>
-          The core of the sentence lies in subjective judgment, evaluative tone, rhetorical expression, or a
-          distinctive narrative style.
+          The core of the sentence lies in subjective judgment, evaluative tone, rhetorical expression, or a distinctive
+          narrative style.
         </div>
         <div style={{ flex: 1, minWidth: 200, fontSize: 12, color: '#4b5563', lineHeight: 1.6 }}>
           <div style={{ fontWeight: 700, color: '#f59e0b', marginBottom: 3 }}>M → Fact + Expression combined</div>
-          The sentence contains both factual information that should be preserved and expressive elements that should
-          be rewritten.
+          The sentence contains both factual information that should be preserved and expressive elements that should be
+          rewritten.
         </div>
       </div>
     </div>
@@ -41,40 +43,116 @@ function DecisionRulePanel() {
 }
 
 function LabelGuidePanel() {
+  const cols = [
+    {
+      id: 'safe',
+      title: 'F (Factual / Preserve)',
+      titleColor: '#2563eb',
+      borderColor: '#3b82f6',
+      bg: '#eff6ff',
+      desc: (
+        <>
+          Sentences centered on <strong>publicly verifiable factual information</strong>. Key information such as names,
+          organizations, dates, figures, locations, and events constitutes the main content of the sentence.
+        </>
+      ),
+      sub: '→ Factual information should be preserved; only minimal expression changes are permitted when necessary.',
+    },
+    {
+      id: 'risky',
+      title: 'E (Expressive / Rewrite)',
+      titleColor: '#dc2626',
+      borderColor: '#ef4444',
+      bg: '#fef2f2',
+      desc: (
+        <>
+          Sentences centered on{' '}
+          <strong>subjective, evaluative, rhetorical, or stylistically distinctive expressions</strong>. Tone, narrative
+          style, and emphatic expressions play an important role in conveying meaning.
+        </>
+      ),
+      sub: '→ Expressive elements should be actively rewritten to reduce expressive similarity to the original.',
+    },
+    {
+      id: 'mixed',
+      title: 'M (Mixed / Preserve + Rewrite)',
+      titleColor: '#d97706',
+      borderColor: '#f59e0b',
+      bg: '#fffbeb',
+      desc: (
+        <>
+          Sentences containing{' '}
+          <strong>both factual information to be preserved and expressive elements to be rewritten</strong> — e.g.,
+          names or dates combined with evaluative expressions or narrative framing.
+        </>
+      ),
+      sub: '→ Preserve factual parts; selectively rewrite expressive and subjective elements.',
+    },
+  ];
+
   return (
     <div className="card" style={{ flex: 2, display: 'flex', flexDirection: 'column' }}>
-      <h2 style={{ margin: '0 0 14px 0', fontSize: 16, color: '#111827' }}>📋 Human Evaluation Guideline</h2>
-      <div style={{ display: 'flex', gap: 14, flex: 1 }}>
-        <div className="guideline-label-box safe" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div className="guideline-label-title safe" style={{ fontSize: 14 }}>F (Factual / Preserve)</div>
-          <div style={{ fontSize: 13, lineHeight: 1.8, flex: 1 }}>
-            Sentences centered on publicly verifiable factual information. Key information such as names,
-            organizations, dates, figures, locations, and events constitutes the main content of the sentence.
+      <h2 style={{ margin: '0 0 14px 0', fontSize: 16, color: '#111827' }}>Annotation Guideline (Copyright-aware)</h2>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(3, 1fr)',
+          gridTemplateRows: 'auto 1fr auto',
+          columnGap: 14,
+          rowGap: 0,
+          flex: 1,
+        }}
+      >
+        {/* Row 1: Titles */}
+        {cols.map((col) => (
+          <div
+            key={`t-${col.id}`}
+            style={{
+              background: col.bg,
+              borderLeft: `4px solid ${col.borderColor}`,
+              borderRadius: '8px 8px 0 0',
+              padding: '14px 16px 10px',
+              fontWeight: 700,
+              fontSize: 14,
+              color: col.titleColor,
+            }}
+          >
+            {col.title}
           </div>
-          <div className="guideline-label-sub" style={{ fontSize: 12, lineHeight: 1.7 }}>
-            → Factual information should be preserved; only minimal expression changes are permitted when necessary.
+        ))}
+        {/* Row 2: Descriptions */}
+        {cols.map((col) => (
+          <div
+            key={`d-${col.id}`}
+            style={{
+              background: col.bg,
+              borderLeft: `4px solid ${col.borderColor}`,
+              padding: '0 16px',
+              fontSize: 13,
+              lineHeight: 1.8,
+              color: '#111827',
+            }}
+          >
+            {col.desc}
           </div>
-        </div>
-        <div className="guideline-label-box risky" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div className="guideline-label-title risky" style={{ fontSize: 14 }}>E (Expressive / Rewrite)</div>
-          <div style={{ fontSize: 13, lineHeight: 1.8, flex: 1 }}>
-            Sentences centered on subjective, evaluative, rhetorical, or stylistically distinctive expressions. Tone,
-            narrative style, and emphatic expressions play an important role in conveying meaning.
+        ))}
+        {/* Row 3: Sub-notes — all in the same grid row, so they share the same height */}
+        {cols.map((col) => (
+          <div
+            key={`s-${col.id}`}
+            style={{
+              background: col.bg,
+              borderLeft: `4px solid ${col.borderColor}`,
+              borderRadius: '0 0 8px 8px',
+              padding: '10px 16px 14px',
+              fontSize: 12,
+              lineHeight: 1.7,
+              color: '#69696c',
+            }}
+          >
+            {col.sub}
           </div>
-          <div className="guideline-label-sub" style={{ fontSize: 12, lineHeight: 1.7 }}>
-            → Expressive elements should be actively rewritten to reduce expressive similarity to the original.
-          </div>
-        </div>
-        <div className="guideline-label-box mixed" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div className="guideline-label-title mixed" style={{ fontSize: 14 }}>M (Mixed / Preserve + Rewrite)</div>
-          <div style={{ fontSize: 13, lineHeight: 1.8, flex: 1 }}>
-            Sentences containing both factual information to be preserved and expressive elements to be rewritten —
-            e.g., names or dates combined with evaluative expressions or narrative framing.
-          </div>
-          <div className="guideline-label-sub" style={{ fontSize: 12, lineHeight: 1.7 }}>
-            → Preserve factual parts; selectively rewrite expressive and subjective elements.
-          </div>
-        </div>
+        ))}
       </div>
     </div>
   );
@@ -512,7 +590,9 @@ function AdminPage({ onBack }) {
                   {p.done} / {p.total} ({p.percent}%)
                 </span>
                 {(adminData.excluded_by_annotator?.[a] || 0) > 0 && (
-                  <span style={{ fontSize: 11, color: '#6b7280' }}>🚫 {adminData.excluded_by_annotator[a]} excluded</span>
+                  <span style={{ fontSize: 11, color: '#6b7280' }}>
+                    🚫 {adminData.excluded_by_annotator[a]} excluded
+                  </span>
                 )}
               </div>
             );
@@ -537,7 +617,8 @@ function AdminPage({ onBack }) {
             IAA (Inter-Annotator Agreement)
           </h2>
           <div style={{ fontSize: 11, color: '#9ca3af', marginBottom: 10, lineHeight: 1.6 }}>
-            • <strong>Label agreement</strong>: O → LLM label, X → manually selected label (excluded samples not counted)
+            • <strong>Label agreement</strong>: O → LLM label, X → manually selected label (excluded samples not
+            counted)
           </div>
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginBottom: 12 }}>
             {[
@@ -970,7 +1051,10 @@ function App() {
           const sRes = await axios.get(`${BASE_URL}/submitted_ids?annotator=${annotator}&category=${category}`);
           const sSet = new Set(sRes.data.submitted_indices);
           const first = [...Array(pRes.data.total).keys()].find((i) => !sSet.has(i));
-          if (window.confirm(`⚠️ ${remaining} unsubmitted sample(s) remaining!\nWould you like to navigate to them?`) && first !== undefined) {
+          if (
+            window.confirm(`⚠️ ${remaining} unsubmitted sample(s) remaining!\nWould you like to navigate to them?`) &&
+            first !== undefined
+          ) {
             const data = await fetchSampleByIndex(first, category);
             await loadAnnotation(data, annotator);
           }
@@ -1120,142 +1204,145 @@ function App() {
         <LabelGuidePanel />
         <div className="card" style={{ flex: 1, paddingBottom: 14, display: 'flex', flexDirection: 'column' }}>
           <div style={{ flex: 1 }}>
-          <h2 style={{ margin: '0 0 12px 0', fontSize: 16, color: '#111827' }}>Evaluation</h2>
+            <h2 style={{ margin: '0 0 12px 0', fontSize: 16, color: '#111827' }}>Evaluation</h2>
 
-          <div className="category-group">
-            {FIXED_CATEGORIES.map((c) => (
-              <button key={c} onClick={() => setCategory(c)} className={category === c ? 'selected' : ''}>
-                {c}
-              </button>
-            ))}
-          </div>
-
-          <div style={{ marginBottom: 12 }}>
-            <button
-              onClick={() => setJumpOpen(!jumpOpen)}
-              className="nav-btn"
-              style={{ width: '100%', marginBottom: 6, background: '#e5e7eb', color: '#374151' }}
-            >
-              📋 Sample List {jumpOpen ? '▲' : '▼'}
-            </button>
-            {jumpOpen && (
-              <div style={{ border: '1px solid #e5e7eb', borderRadius: 8, padding: 10, background: '#f9fafb' }}>
-                <div style={{ marginBottom: 6, display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-                  {FIXED_CATEGORIES.map((c) => (
-                    <button
-                      key={c}
-                      onClick={() => setJumpCategory(c)}
-                      className={jumpCategory === c ? 'selected' : ''}
-                      style={{ fontSize: 11, padding: '2px 6px' }}
-                    >
-                      {c}
-                    </button>
-                  ))}
-                </div>
-                <select
-                  style={{
-                    width: '100%',
-                    padding: 8,
-                    background: 'white',
-                    color: '#111827',
-                    border: '1px solid #d1d5db',
-                    borderRadius: 6,
-                    fontSize: 12,
-                  }}
-                  size={8}
-                  onChange={async (e) => {
-                    const globalIdx = parseInt(e.target.value);
-                    const clicked = allSamples[globalIdx];
-                    if (!clicked) return;
-                    const cat = clicked.category;
-                    const catList = allSamples.filter((s) => s.category === cat);
-                    const catIdx = catList.findIndex((s) => s.sample_id === clicked.sample_id);
-                    skipCategoryReset.current = true;
-                    setCategory(cat);
-                    const data = await fetchSampleByIndex(catIdx, cat);
-                    await loadAnnotation(data, annotator);
-                    fetchProgress(annotator, cat);
-                    setJumpOpen(false);
-                  }}
-                >
-                  {jumpList.map((s) => {
-                    const globalIdx = allSamples.findIndex((o) => o.sample_id === s.sample_id);
-                    const isMyExcluded = annotator && excludedSampleIds.has(s.sample_id);
-                    const isMySubmitted = annotator && submittedSampleIds.has(s.sample_id);
-                    const clf = sampleClassification[s.sample_id];
-                    const mark = isMyExcluded
-                      ? '🚫'
-                      : isMySubmitted
-                        ? '✅'
-                        : clf?.status === 'needs_discussion'
-                          ? '⚠️'
-                          : clf?.status === 'discussion_resolved'
-                            ? '💬'
-                            : '⬜';
-                    return (
-                      <option key={s.sample_id} value={globalIdx}>
-                        {mark} {s.sample_id}
-                      </option>
-                    );
-                  })}
-                </select>
-              </div>
-            )}
-          </div>
-
-          <div style={{ marginBottom: 14 }}>
-            <p style={{ fontWeight: 600, fontSize: 14, color: '#374151', marginBottom: 6 }}>
-              Annotator <span className="required">*</span>
-            </p>
-            <div className="annotator-group">
-              {ANNOTATORS.map((a) => (
-                <button
-                  key={a}
-                  onClick={() => handleAnnotatorSelect(a)}
-                  className={`annotator-chip ${annotator === a ? 'active' : ''}`}
-                >
-                  Annotator {a}
+            <div className="category-group">
+              {FIXED_CATEGORIES.map((c) => (
+                <button key={c} onClick={() => setCategory(c)} className={category === c ? 'selected' : ''}>
+                  {c}
                 </button>
               ))}
             </div>
-          </div>
 
-          <div className="question">
-            <p>
-              Q. Is the LLM label correct? <span className="required">*</span>
-            </p>
-            <div className="label-group">
-              <button onClick={() => setIsCorrect(true)} className={`label-btn ${isCorrect === true ? 'active' : ''}`}>
-                O
-              </button>
+            <div style={{ marginBottom: 12 }}>
               <button
-                onClick={() => setIsCorrect(false)}
-                className={`label-btn ${isCorrect === false ? 'active' : ''}`}
+                onClick={() => setJumpOpen(!jumpOpen)}
+                className="nav-btn"
+                style={{ width: '100%', marginBottom: 6, background: '#e5e7eb', color: '#374151' }}
               >
-                X
+                📋 Sample List {jumpOpen ? '▲' : '▼'}
               </button>
+              {jumpOpen && (
+                <div style={{ border: '1px solid #e5e7eb', borderRadius: 8, padding: 10, background: '#f9fafb' }}>
+                  <div style={{ marginBottom: 6, display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+                    {FIXED_CATEGORIES.map((c) => (
+                      <button
+                        key={c}
+                        onClick={() => setJumpCategory(c)}
+                        className={jumpCategory === c ? 'selected' : ''}
+                        style={{ fontSize: 11, padding: '2px 6px' }}
+                      >
+                        {c}
+                      </button>
+                    ))}
+                  </div>
+                  <select
+                    style={{
+                      width: '100%',
+                      padding: 8,
+                      background: 'white',
+                      color: '#111827',
+                      border: '1px solid #d1d5db',
+                      borderRadius: 6,
+                      fontSize: 12,
+                    }}
+                    size={8}
+                    onChange={async (e) => {
+                      const globalIdx = parseInt(e.target.value);
+                      const clicked = allSamples[globalIdx];
+                      if (!clicked) return;
+                      const cat = clicked.category;
+                      const catList = allSamples.filter((s) => s.category === cat);
+                      const catIdx = catList.findIndex((s) => s.sample_id === clicked.sample_id);
+                      skipCategoryReset.current = true;
+                      setCategory(cat);
+                      const data = await fetchSampleByIndex(catIdx, cat);
+                      await loadAnnotation(data, annotator);
+                      fetchProgress(annotator, cat);
+                      setJumpOpen(false);
+                    }}
+                  >
+                    {jumpList.map((s) => {
+                      const globalIdx = allSamples.findIndex((o) => o.sample_id === s.sample_id);
+                      const isMyExcluded = annotator && excludedSampleIds.has(s.sample_id);
+                      const isMySubmitted = annotator && submittedSampleIds.has(s.sample_id);
+                      const clf = sampleClassification[s.sample_id];
+                      const mark = isMyExcluded
+                        ? '🚫'
+                        : isMySubmitted
+                          ? '✅'
+                          : clf?.status === 'needs_discussion'
+                            ? '⚠️'
+                            : clf?.status === 'discussion_resolved'
+                              ? '💬'
+                              : '⬜';
+                      return (
+                        <option key={s.sample_id} value={globalIdx}>
+                          {mark} {s.sample_id}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
+              )}
             </div>
-          </div>
 
-          {isCorrect === false && (
-            <div className="question">
-              <p>
-                Final Label <span className="required">*</span>
-                <span style={{ fontSize: 11, color: '#d97706', marginLeft: 6 }}>(Disagree → select your label)</span>
+            <div style={{ marginBottom: 14 }}>
+              <p style={{ fontWeight: 600, fontSize: 14, color: '#374151', marginBottom: 6 }}>
+                Annotator <span className="required">*</span>
               </p>
-              <div className="label-group">
-                {['F', 'C', 'M'].map((l) => (
-                  <button key={l} onClick={() => setLabel(l)} className={`label-btn ${label === l ? 'active' : ''}`}>
-                    {l}
+              <div className="annotator-group">
+                {ANNOTATORS.map((a) => (
+                  <button
+                    key={a}
+                    onClick={() => handleAnnotatorSelect(a)}
+                    className={`annotator-chip ${annotator === a ? 'active' : ''}`}
+                  >
+                    Annotator {a}
                   </button>
                 ))}
               </div>
             </div>
-          )}
+
+            <div className="question" style={{ marginTop: 20 }}>
+              <p>
+                Q. Is the LLM label correct? <span className="required">*</span>
+              </p>
+              <div className="label-group">
+                <button
+                  onClick={() => setIsCorrect(true)}
+                  className={`label-btn ${isCorrect === true ? 'active' : ''}`}
+                >
+                  O
+                </button>
+                <button
+                  onClick={() => setIsCorrect(false)}
+                  className={`label-btn ${isCorrect === false ? 'active' : ''}`}
+                >
+                  X
+                </button>
+              </div>
+            </div>
+
+            {isCorrect === false && (
+              <div className="question">
+                <p>
+                  Final Label <span className="required">*</span>
+                  <span style={{ fontSize: 11, color: '#d97706', marginLeft: 6 }}>(Disagree → select your label)</span>
+                </p>
+                <div className="label-group">
+                  {['F', 'C', 'M'].map((l) => (
+                    <button key={l} onClick={() => setLabel(l)} className={`label-btn ${label === l ? 'active' : ''}`}>
+                      {l}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-            <button className="submit-btn" onClick={submit} style={{ flex: 1 }}>
+            <button className="submit-btn" onClick={submit} style={{ flex: 1, marginTop: 0 }}>
               Submit
             </button>
             <button
@@ -1265,7 +1352,7 @@ function App() {
                 color: '#dc2626',
                 border: 'none',
                 borderRadius: 8,
-                padding: '8px 14px',
+                padding: '11px 14px',
                 fontWeight: 600,
                 cursor: 'pointer',
                 fontSize: 13,
@@ -1274,7 +1361,6 @@ function App() {
               🚫 Exclude
             </button>
           </div>
-
         </div>
       </div>
     </div>

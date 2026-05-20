@@ -3,58 +3,76 @@ import axios from 'axios';
 import './App.css';
 
 const BASE_URL = 'https://copyrighthuman-evaluation-production-df30.up.railway.app';
-const ANNOTATORS = ['A', 'B', 'C', 'D', 'E'];
+const ANNOTATORS = ['A', 'B', 'C'];
 
 const FIXED_CATEGORIES = ['ALL', 'business', 'entertainment', 'politics', 'sport', 'tech'];
 
 const STATUS_LABELS = {
-  confirmed: { text: '✅ 확정 (모두 O)', color: '#16a34a' },
+  confirmed: { text: '✅ Confirmed (All O)', color: '#16a34a' },
   discussion_resolved: { text: '✅ Disagreement Resolved', color: '#2563eb' },
   needs_discussion: { text: '⚠️ Disagreement', color: '#d97706' },
-  in_progress: { text: '⬜ 진행 중', color: '#9ca3af' },
-  excluded: { text: '🚫 제외', color: '#6b7280' },
+  in_progress: { text: '⬜ In Progress', color: '#9ca3af' },
+  excluded: { text: '🚫 Excluded', color: '#6b7280' },
 };
 
-function GuidelinePanel() {
+function DecisionRulePanel() {
   return (
     <div className="guideline-panel">
-      <div className="guideline-header">📖 Human Evaluation Guideline</div>
+      <div className="guideline-header">📖 Decision Rule — What should be preserved in this sentence, and what should be rewritten?</div>
       <div className="guideline-body">
-        <div style={{ marginBottom: 12 }}>
-          <div className="guideline-section-title">4. Annotation Guideline (Copyright-aware)</div>
-          <div className="guideline-label-box safe">
-            <div className="guideline-label-title safe">F (Safe)</div>
-            <div>표현이 아닌 정보가 핵심이며, 다양한 방식으로 재작성 가능한 문장</div>
-            <div className="guideline-label-sub">→ 그대로 사용 가능</div>
+        <div style={{ flex: 1, minWidth: 200, fontSize: 12, color: '#4b5563', lineHeight: 1.6 }}>
+          <div style={{ fontWeight: 700, color: '#3b82f6', marginBottom: 3 }}>F → Factual information is central</div>
+          The core of the sentence is publicly verifiable factual information, and the meaning can be maintained even
+          if the expression is changed.
+        </div>
+        <div style={{ flex: 1, minWidth: 200, fontSize: 12, color: '#4b5563', lineHeight: 1.6 }}>
+          <div style={{ fontWeight: 700, color: '#ef4444', marginBottom: 3 }}>E → Expressive elements are central</div>
+          The core of the sentence lies in subjective judgment, evaluative tone, rhetorical expression, or a
+          distinctive narrative style.
+        </div>
+        <div style={{ flex: 1, minWidth: 200, fontSize: 12, color: '#4b5563', lineHeight: 1.6 }}>
+          <div style={{ fontWeight: 700, color: '#f59e0b', marginBottom: 3 }}>M → Fact + Expression combined</div>
+          The sentence contains both factual information that should be preserved and expressive elements that should
+          be rewritten.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LabelGuidePanel() {
+  return (
+    <div className="card" style={{ flex: 2, display: 'flex', flexDirection: 'column' }}>
+      <h2 style={{ margin: '0 0 14px 0', fontSize: 16, color: '#111827' }}>📋 Human Evaluation Guideline</h2>
+      <div style={{ display: 'flex', gap: 14, flex: 1 }}>
+        <div className="guideline-label-box safe" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div className="guideline-label-title safe" style={{ fontSize: 14 }}>F (Factual / Preserve)</div>
+          <div style={{ fontSize: 13, lineHeight: 1.8, flex: 1 }}>
+            Sentences centered on publicly verifiable factual information. Key information such as names,
+            organizations, dates, figures, locations, and events constitutes the main content of the sentence.
           </div>
-          <div className="guideline-label-box risky">
-            <div className="guideline-label-title risky">C (Risky)</div>
-            <div>표현 자체가 의미 전달에 중요한 역할을 하며, 그대로 생성 시 위험한 문장</div>
-            <div className="guideline-label-sub">→ 반드시 재작성 필요</div>
-          </div>
-          <div className="guideline-label-box mixed">
-            <div className="guideline-label-title mixed">M (Mixed)</div>
-            <div>사실 정보와 표현 요소가 함께 존재하는 문장</div>
-            <div className="guideline-label-sub">→ 부분 재작성 필요</div>
+          <div className="guideline-label-sub" style={{ fontSize: 12, lineHeight: 1.7 }}>
+            → Factual information should be preserved; only minimal expression changes are permitted when necessary.
           </div>
         </div>
-        <div>
-          <div className="guideline-section-title">5. Decision Rule</div>
-          <div className="decision-rule-box">
-            <div className="decision-rule-question">
-              "이 문장은 <strong>표현을 바꾸지 않고 그대로 생성해야</strong> 의미가 유지되는가?"
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 3, fontSize: 12 }}>
-              <div>
-                <span style={{ color: '#16a34a', fontWeight: 700 }}>NO →</span> F (표현을 바꿔도 의미 유지 가능)
-              </div>
-              <div>
-                <span style={{ color: '#dc2626', fontWeight: 700 }}>YES →</span> C (표현 자체가 핵심)
-              </div>
-              <div>
-                <span style={{ color: '#d97706', fontWeight: 700 }}>BOTH →</span> M (사실 + 표현 혼재)
-              </div>
-            </div>
+        <div className="guideline-label-box risky" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div className="guideline-label-title risky" style={{ fontSize: 14 }}>E (Expressive / Rewrite)</div>
+          <div style={{ fontSize: 13, lineHeight: 1.8, flex: 1 }}>
+            Sentences centered on subjective, evaluative, rhetorical, or stylistically distinctive expressions. Tone,
+            narrative style, and emphatic expressions play an important role in conveying meaning.
+          </div>
+          <div className="guideline-label-sub" style={{ fontSize: 12, lineHeight: 1.7 }}>
+            → Expressive elements should be actively rewritten to reduce expressive similarity to the original.
+          </div>
+        </div>
+        <div className="guideline-label-box mixed" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div className="guideline-label-title mixed" style={{ fontSize: 14 }}>M (Mixed / Preserve + Rewrite)</div>
+          <div style={{ fontSize: 13, lineHeight: 1.8, flex: 1 }}>
+            Sentences containing both factual information to be preserved and expressive elements to be rewritten —
+            e.g., names or dates combined with evaluative expressions or narrative framing.
+          </div>
+          <div className="guideline-label-sub" style={{ fontSize: 12, lineHeight: 1.7 }}>
+            → Preserve factual parts; selectively rewrite expressive and subjective elements.
           </div>
         </div>
       </div>
@@ -63,7 +81,7 @@ function GuidelinePanel() {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   Disagreement Set 페이지
+   Disagreement Set Page
    ═══════════════════════════════════════════════════════════════ */
 function DiscussionPage({ onBack, allSamples }) {
   const [discussionData, setDiscussionData] = useState({ samples: [], total: 0, resolved_count: 0 });
@@ -71,7 +89,6 @@ function DiscussionPage({ onBack, allSamples }) {
   const [sampleDetail, setSampleDetail] = useState(null);
   const [loading, setLoading] = useState(true);
   const [decidedLabel, setDecidedLabel] = useState('');
-  // 저장 중 상태 추가 — 확정 버튼 중복 클릭 방지 및 사용자 피드백
   const [saving, setSaving] = useState(false);
 
   const fetchDiscussion = useCallback(async () => {
@@ -107,20 +124,17 @@ function DiscussionPage({ onBack, allSamples }) {
     if (!decidedLabel || !selected || saving) return;
     setSaving(true);
     try {
-      // BE 응답의 status 필드를 명시적으로 확인
-      // res.data.status === 'error'이면 에러 메시지를 띄우고 종료
       const res = await axios.post(`${BASE_URL}/set_final_label`, {
         sample_id: selected.sample_id,
         final_label: decidedLabel,
       });
 
       if (res.data.status === 'error') {
-        alert(`❌ 저장 실패: ${res.data.message}`);
+        alert(`❌ Save failed: ${res.data.message}`);
         setSaving(false);
         return;
       }
 
-      // 저장 성공 → 목록 새로고침 후 선택 상태 업데이트
       const listRes = await axios.get(`${BASE_URL}/discussion_samples`);
       setDiscussionData(listRes.data);
       const updated = listRes.data.samples.find((s) => s.sample_id === selected.sample_id);
@@ -128,9 +142,9 @@ function DiscussionPage({ onBack, allSamples }) {
         setSelected(updated);
         setDecidedLabel(updated.decided_label || '');
       }
-      alert(`✅ ${selected.sample_id} → ${decidedLabel} 확정 완료`);
+      alert(`✅ ${selected.sample_id} → ${decidedLabel} confirmed`);
     } catch (e) {
-      alert(`❌ 저장 실패: ${e.message}`);
+      alert(`❌ Save failed: ${e.message}`);
     } finally {
       setSaving(false);
     }
@@ -140,12 +154,12 @@ function DiscussionPage({ onBack, allSamples }) {
     if (!selected) return;
     try {
       await axios.delete(`${BASE_URL}/set_final_label?sample_id=${encodeURIComponent(selected.sample_id)}`);
-      alert('결정 취소됨');
+      alert('Decision cancelled');
       await fetchDiscussion();
       setSelected((prev) => ({ ...prev, resolved: false, decided_label: null, status: 'needs_discussion' }));
       setDecidedLabel('');
     } catch {
-      alert('취소 실패');
+      alert('Cancellation failed');
     }
   };
 
@@ -158,13 +172,13 @@ function DiscussionPage({ onBack, allSamples }) {
         <h1>📋 Disagreement Set</h1>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span style={{ fontSize: 12, color: '#6b7280' }}>
-            수동 확정 {discussionData.resolved_count} / 합의 필요 {discussionData.total}
+            Resolved {discussionData.resolved_count} / Needs Discussion {discussionData.total}
           </span>
           <button onClick={fetchDiscussion} className="nav-btn" style={{ padding: '4px 10px', fontSize: 11 }}>
-            ↻ 새로고침
+            ↻ Refresh
           </button>
           <button onClick={onBack} className="nav-btn">
-            ← 메인으로
+            ← Back to Main
           </button>
         </div>
       </div>
@@ -180,16 +194,16 @@ function DiscussionPage({ onBack, allSamples }) {
           color: '#854d0e',
         }}
       >
-        ⚠️ 아래 샘플들은 <strong>과반수 합의가 되지 않아</strong> 수동으로 최종 라벨을 결정해야 합니다. 과반수 합의가
-        완료된 샘플은 자동으로 목록에서 제외됩니다.
+        ⚠️ The samples below <strong>did not reach majority agreement</strong> and require a manual final label
+        decision. Samples that reach majority consensus are automatically removed from this list.
       </div>
 
       <div className="main">
         <div className="card relabel-list">
           {loading ? (
-            <p style={{ color: '#9ca3af' }}>로딩 중...</p>
+            <p style={{ color: '#9ca3af' }}>Loading...</p>
           ) : discussionData.total === 0 ? (
-            <p style={{ color: '#16a34a' }}>🎉 수동 처리가 필요한 샘플이 없습니다!</p>
+            <p style={{ color: '#16a34a' }}>🎉 No samples require manual processing!</p>
           ) : (
             <div style={{ overflowY: 'auto' }}>
               {pendingItems.length > 0 && (
@@ -204,7 +218,7 @@ function DiscussionPage({ onBack, allSamples }) {
                       marginBottom: 4,
                     }}
                   >
-                    ⚠️ 합의 필요 ({pendingItems.length}개)
+                    ⚠️ Needs Discussion ({pendingItems.length})
                   </div>
                   {pendingItems.map((item) => (
                     <div
@@ -233,7 +247,7 @@ function DiscussionPage({ onBack, allSamples }) {
                       marginBottom: 4,
                     }}
                   >
-                    ✅ 수동 확정 완료 ({resolvedItems.length}개)
+                    ✅ Manually Resolved ({resolvedItems.length})
                   </div>
                   {resolvedItems.map((item) => (
                     <div
@@ -262,7 +276,7 @@ function DiscussionPage({ onBack, allSamples }) {
           {!selected ? (
             <div style={{ textAlign: 'center', padding: '60px 20px', color: '#9ca3af' }}>
               <div style={{ fontSize: 40, marginBottom: 12 }}>📋</div>
-              <p>좌측에서 샘플을 선택하세요.</p>
+              <p>Select a sample from the list.</p>
             </div>
           ) : (
             <>
@@ -270,7 +284,7 @@ function DiscussionPage({ onBack, allSamples }) {
                 <div style={{ fontSize: 11, color: '#9ca3af' }}>Sample ID</div>
                 <div style={{ fontSize: 15, fontWeight: 700, color: '#111827' }}>{selected.sample_id}</div>
                 <div style={{ fontSize: 12, color: '#6b7280', marginTop: 4 }}>
-                  LLM 예측 라벨: <strong style={{ color: '#dc2626' }}>{selected.predicted}</strong>
+                  LLM Predicted Label: <strong style={{ color: '#dc2626' }}>{selected.predicted}</strong>
                 </div>
               </div>
 
@@ -284,14 +298,14 @@ function DiscussionPage({ onBack, allSamples }) {
                 }}
               >
                 <div style={{ fontWeight: 700, color: '#374151', marginBottom: 8, fontSize: 13 }}>
-                  어노테이터별 응답
+                  Annotator Responses
                 </div>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
                   <thead>
                     <tr style={{ background: '#f1f5f9' }}>
                       <th style={{ padding: '5px 8px', textAlign: 'left' }}>Annotator</th>
                       <th style={{ padding: '5px 8px', textAlign: 'center' }}>O/X</th>
-                      <th style={{ padding: '5px 8px', textAlign: 'center' }}>선택 라벨</th>
+                      <th style={{ padding: '5px 8px', textAlign: 'center' }}>Selected Label</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -338,7 +352,7 @@ function DiscussionPage({ onBack, allSamples }) {
                       fontWeight: 600,
                     }}
                   >
-                    ✅ 수동 확정 라벨: <span style={{ fontSize: 14 }}>{selected.decided_label}</span>
+                    ✅ Manually Confirmed Label: <span style={{ fontSize: 14 }}>{selected.decided_label}</span>
                   </div>
                 ) : (
                   <div
@@ -351,7 +365,7 @@ function DiscussionPage({ onBack, allSamples }) {
                       color: '#854d0e',
                     }}
                   >
-                    ⚠️ 과반수 합의 미달 — 아래에서 최종 라벨을 수동으로 결정해주세요
+                    ⚠️ No majority agreement — please manually decide the final label below
                   </div>
                 )}
               </div>
@@ -369,10 +383,10 @@ function DiscussionPage({ onBack, allSamples }) {
 
               <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: 12 }}>
                 <p style={{ fontWeight: 600, fontSize: 13, marginBottom: 8 }}>
-                  최종 라벨 수동 결정
+                  Final Label Decision
                   {selected.resolved && (
                     <span style={{ fontSize: 11, color: '#2563eb', marginLeft: 8 }}>
-                      (현재 확정: {selected.decided_label})
+                      (Current: {selected.decided_label})
                     </span>
                   )}
                 </p>
@@ -388,7 +402,6 @@ function DiscussionPage({ onBack, allSamples }) {
                   ))}
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
-                  {/* 저장 중(saving) 상태를 버튼에 반영 — 중복 요청 방지 */}
                   <button
                     className="submit-btn"
                     onClick={submitDecision}
@@ -399,7 +412,7 @@ function DiscussionPage({ onBack, allSamples }) {
                       cursor: !decidedLabel || saving ? 'not-allowed' : 'pointer',
                     }}
                   >
-                    {saving ? '저장 중...' : selected.resolved ? '라벨 변경' : '확정'}
+                    {saving ? 'Saving...' : selected.resolved ? 'Change Label' : 'Confirm'}
                   </button>
                   {selected.resolved && (
                     <button
@@ -415,7 +428,7 @@ function DiscussionPage({ onBack, allSamples }) {
                         fontSize: 13,
                       }}
                     >
-                      확정 취소
+                      Cancel Decision
                     </button>
                   )}
                 </div>
@@ -463,30 +476,30 @@ function AdminPage({ onBack }) {
   if (!adminData)
     return (
       <div className="container">
-        <p style={{ color: '#6b7280' }}>로딩 중...</p>
+        <p style={{ color: '#6b7280' }}>Loading...</p>
       </div>
     );
 
   const clf = adminData.classification || {};
   const clfTotal = Object.values(clf).reduce((a, b) => a + b, 0);
   const STATUS_DISPLAY = [
-    { key: 'confirmed', label: '확정', color: '#16a34a' },
+    { key: 'confirmed', label: 'Confirmed', color: '#16a34a' },
     { key: 'discussion_resolved', label: 'Disagreement Resolved', color: '#2563eb' },
     { key: 'needs_discussion', label: 'Disagreement', color: '#d97706' },
-    { key: 'in_progress', label: '진행 중', color: '#9ca3af' },
+    { key: 'in_progress', label: 'In Progress', color: '#9ca3af' },
   ];
 
   return (
     <div className="container">
       <div className="header">
-        <h1>📊 진행도 대시보드</h1>
+        <h1>📊 Progress Dashboard</h1>
         <button onClick={onBack} className="nav-btn">
-          ← 돌아가기
+          ← Back
         </button>
       </div>
       <div style={{ maxWidth: 960, margin: '0 auto' }}>
         <div className="card">
-          <h2 className="dash-section-title">전체 진행률 (총 {adminData.total_samples}개)</h2>
+          <h2 className="dash-section-title">Overall Progress (Total: {adminData.total_samples})</h2>
           {ANNOTATORS.map((a) => {
             const p = adminData.progress[a] || { done: 0, total: 1, percent: 0 };
             return (
@@ -499,7 +512,7 @@ function AdminPage({ onBack }) {
                   {p.done} / {p.total} ({p.percent}%)
                 </span>
                 {(adminData.excluded_by_annotator?.[a] || 0) > 0 && (
-                  <span style={{ fontSize: 11, color: '#6b7280' }}>🚫 {adminData.excluded_by_annotator[a]}개 제외</span>
+                  <span style={{ fontSize: 11, color: '#6b7280' }}>🚫 {adminData.excluded_by_annotator[a]} excluded</span>
                 )}
               </div>
             );
@@ -515,21 +528,21 @@ function AdminPage({ onBack }) {
                 borderRadius: 6,
               }}
             >
-              🚫 제외된 샘플 (1명 이상 제외): <strong>{adminData.excluded_sample_count}개</strong>
+              🚫 Excluded Samples (at least 1 annotator excluded): <strong>{adminData.excluded_sample_count}</strong>
               <span style={{ marginLeft: 6, color: '#9ca3af' }}></span>
             </div>
           )}
 
           <h2 className="dash-section-title" style={{ marginTop: 28 }}>
-            IAA (어노테이터 간 일치도)
+            IAA (Inter-Annotator Agreement)
           </h2>
           <div style={{ fontSize: 11, color: '#9ca3af', marginBottom: 10, lineHeight: 1.6 }}>
-            • <strong>라벨 일치도</strong>: O → LLM 라벨, X → 직접 선택 라벨 기준 (제외 샘플 제외)
+            • <strong>Label agreement</strong>: O → LLM label, X → manually selected label (excluded samples not counted)
           </div>
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginBottom: 12 }}>
             {[
-              ['Fleiss κ (Label)', adminData.iaa.fleiss_kappa, '라벨(F/C/M) 범주 일치도'],
-              ['Krippendorff α (Label)', adminData.iaa.alpha_label, '라벨(F/C/M) 일치도'],
+              ['Fleiss κ (Label)', adminData.iaa.fleiss_kappa, 'Label (F/C/M) categorical agreement'],
+              ['Krippendorff α (Label)', adminData.iaa.alpha_label, 'Label (F/C/M) agreement'],
             ].map(([lbl, val, desc]) => (
               <div key={lbl} className="dashboard-card">
                 <div className="dashboard-metric-label">{lbl}</div>
@@ -540,7 +553,7 @@ function AdminPage({ onBack }) {
           </div>
 
           <h2 className="dash-section-title" style={{ marginTop: 28 }}>
-            샘플 분류 현황
+            Sample Classification Status
           </h2>
           {clfTotal > 0 ? (
             <>
@@ -564,34 +577,34 @@ function AdminPage({ onBack }) {
                 })}
               </div>
               <div className="classification-guide">
-                <div style={{ fontWeight: 600, marginBottom: 4, fontSize: 12 }}>분류 기준 안내</div>
+                <div style={{ fontWeight: 600, marginBottom: 4, fontSize: 12 }}>Classification Guide</div>
                 <div>
-                  • <strong>확정</strong>: 과반수 동일 라벨 → 자동 확정 (Disagreement Set 미표시)
+                  • <strong>Confirmed</strong>: Majority same label → auto-confirmed (not shown in Disagreement Set)
                 </div>
                 <div>
-                  • <strong>Disagreement Set</strong>: 과반수 미달 → 수동 합의 필요
+                  • <strong>Disagreement Set</strong>: No majority → manual resolution required
                 </div>
                 <div>
-                  • <strong>Disagreement Resolved</strong>: 수동 라벨 결정 완료
+                  • <strong>Disagreement Resolved</strong>: Manual label decision completed
                 </div>
                 <div>
-                  • <strong>진행 중</strong>: 아직 3명 미만 제출
+                  • <strong>In Progress</strong>: Fewer than 3 annotators have submitted
                 </div>
               </div>
             </>
           ) : (
             <p style={{ color: '#9ca3af', fontSize: 13 }}>
-              아직 분류 가능한 샘플이 없습니다 (최소 3명 이상 어노테이션 필요)
+              No classifiable samples yet (at least 3 annotations required)
             </p>
           )}
 
           <h2 className="dash-section-title" style={{ marginTop: 28 }}>
-            카테고리별 진행률
+            Progress by Category
           </h2>
           {Object.entries(adminData.category_progress).map(([cat, data]) => (
             <div key={cat} style={{ marginBottom: 14 }}>
               <strong style={{ fontSize: 13 }}>{cat}</strong>
-              <span style={{ fontSize: 12, color: '#9ca3af', marginLeft: 6 }}>(총 {data.total}개)</span>
+              <span style={{ fontSize: 12, color: '#9ca3af', marginLeft: 6 }}>(Total: {data.total})</span>
               <div style={{ display: 'flex', gap: 14, marginTop: 4, flexWrap: 'wrap' }}>
                 {ANNOTATORS.map((a) => (
                   <span key={a} style={{ fontSize: 12, color: '#6b7280' }}>
@@ -603,7 +616,7 @@ function AdminPage({ onBack }) {
           ))}
 
           <h2 className="dash-section-title" style={{ marginTop: 28 }}>
-            DB 조회
+            DB Query
           </h2>
           <div style={{ marginBottom: 16 }}>
             <button
@@ -611,13 +624,13 @@ function AdminPage({ onBack }) {
               className="nav-btn"
               style={{ background: '#374151', marginBottom: 8 }}
             >
-              🔍 DB 직접 조회 {dbQuery.open ? '▲' : '▼'}
+              🔍 Direct DB Query {dbQuery.open ? '▲' : '▼'}
             </button>
             {dbQuery.open && (
               <div style={{ background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: 8, padding: 12 }}>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
                   <input
-                    placeholder="Sample ID (부분 검색)"
+                    placeholder="Sample ID (partial search)"
                     value={dbQuery.sampleId}
                     onChange={(e) => setDbQuery((prev) => ({ ...prev, sampleId: e.target.value }))}
                     style={{
@@ -634,7 +647,7 @@ function AdminPage({ onBack }) {
                     onChange={(e) => setDbQuery((prev) => ({ ...prev, annotator: e.target.value }))}
                     style={{ padding: 6, borderRadius: 6, border: '1px solid #d1d5db', fontSize: 12 }}
                   >
-                    <option value="">전체 Annotator</option>
+                    <option value="">All Annotators</option>
                     {ANNOTATORS.map((a) => (
                       <option key={a} value={a}>
                         {a}
@@ -642,12 +655,12 @@ function AdminPage({ onBack }) {
                     ))}
                   </select>
                   <button onClick={runDbQuery} className="nav-btn" style={{ background: '#4f83f3', fontSize: 12 }}>
-                    {dbQuery.loading ? '검색 중...' : '검색'}
+                    {dbQuery.loading ? 'Searching...' : 'Search'}
                   </button>
                 </div>
                 {dbQuery.data.length > 0 && (
                   <>
-                    <div style={{ fontSize: 11, color: '#6b7280', marginBottom: 4 }}>총 {dbQuery.total}건</div>
+                    <div style={{ fontSize: 11, color: '#6b7280', marginBottom: 4 }}>Total: {dbQuery.total}</div>
                     <div style={{ maxHeight: 300, overflowY: 'auto' }}>
                       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11 }}>
                         <thead>
@@ -674,7 +687,7 @@ function AdminPage({ onBack }) {
                                   color: row.q1 === 1 ? '#16a34a' : row.q1 === 0 ? '#dc2626' : '#9ca3af',
                                 }}
                               >
-                                {row.q1 === 1 ? 'O' : row.q1 === 0 ? 'X' : '🚫 제외'}
+                                {row.q1 === 1 ? 'O' : row.q1 === 0 ? 'X' : '🚫 Excluded'}
                               </td>
                               <td
                                 style={{
@@ -702,15 +715,15 @@ function AdminPage({ onBack }) {
           </div>
 
           <h2 className="dash-section-title" style={{ marginTop: 28 }}>
-            데이터 내보내기
+            Data Export
           </h2>
           <div className="classification-guide" style={{ marginBottom: 12 }}>
             <div style={{ fontWeight: 700, marginBottom: 4, fontSize: 12, color: '#111827' }}>
-              📊 최종 데이터셋 (확정 + Disagreement Resolved 샘플)
+              📊 Final Dataset (Confirmed + Disagreement Resolved samples)
             </div>
-            <div>과반수 자동 확정 + 수동 확정 라벨을 포함합니다. 제외 샘플은 포함되지 않습니다.</div>
+            <div>Includes majority auto-confirmed + manually confirmed labels. Excluded samples are not included.</div>
             <div style={{ marginTop: 4, fontSize: 11, color: '#6b7280' }}>
-              형식: sample_id, target_sentence, label, prev_sentence, next_sentence
+              Format: sample_id, target_sentence, label, prev_sentence, next_sentence
             </div>
             <div style={{ marginTop: 8 }}>
               <a
@@ -719,15 +732,15 @@ function AdminPage({ onBack }) {
                 className="nav-btn"
                 style={{ textDecoration: 'none', background: '#059669', fontSize: 12, padding: '6px 12px' }}
               >
-                📥 최종 데이터셋 JSON
+                📥 Final Dataset JSON
               </a>
             </div>
           </div>
           <div className="classification-guide">
             <div style={{ fontWeight: 700, marginBottom: 4, fontSize: 12, color: '#111827' }}>
-              🗂️ Raw 어노테이션 (개별 응답 전체)
+              🗂️ Raw Annotations (All Individual Responses)
             </div>
-            <div>모든 어노테이터의 개별 응답 (q1: 1=O동의, 0=X비동의, 없음=제외)</div>
+            <div>All annotator responses (q1: 1=Agree, 0=Disagree, absent=Excluded)</div>
             <div style={{ marginTop: 8, display: 'flex', gap: 8 }}>
               <a
                 href={`${BASE_URL}/export/csv`}
@@ -921,15 +934,15 @@ function App() {
 
   const submit = async () => {
     if (!annotator) {
-      alert('Annotator를 선택하세요');
+      alert('Please select an Annotator');
       return;
     }
     if (isCorrect === null) {
-      alert('O/X를 선택해주세요');
+      alert('Please select O or X');
       return;
     }
     if (isCorrect === false && label === '') {
-      alert('X 선택 시 Final Label을 지정해야 합니다');
+      alert('Please select a Final Label when choosing X');
       return;
     }
     try {
@@ -957,26 +970,26 @@ function App() {
           const sRes = await axios.get(`${BASE_URL}/submitted_ids?annotator=${annotator}&category=${category}`);
           const sSet = new Set(sRes.data.submitted_indices);
           const first = [...Array(pRes.data.total).keys()].find((i) => !sSet.has(i));
-          if (window.confirm(`⚠️ 미제출 샘플이 ${remaining}개 남아있습니다!\n이동할까요?`) && first !== undefined) {
+          if (window.confirm(`⚠️ ${remaining} unsubmitted sample(s) remaining!\nWould you like to navigate to them?`) && first !== undefined) {
             const data = await fetchSampleByIndex(first, category);
             await loadAnnotation(data, annotator);
           }
         } else {
-          alert('🎉 모든 문항을 완료했습니다!');
+          alert('🎉 All samples completed!');
         }
       }
     } catch (err) {
       console.error(err);
-      alert('제출 실패');
+      alert('Submission failed');
     }
   };
 
   const excludeSample = async () => {
     if (!annotator) {
-      alert('Annotator를 선택하세요');
+      alert('Please select an Annotator');
       return;
     }
-    if (!window.confirm('이 샘플을 제외하시겠습니까?\n제외하면 최종 데이터셋에 포함되지 않습니다.')) return;
+    if (!window.confirm('Exclude this sample?\nExcluded samples will not be included in the final dataset.')) return;
     try {
       await axios.post(`${BASE_URL}/exclude`, { sample_id: sample.sample_id, annotator });
       setExcludedSampleIds((prev) => {
@@ -988,9 +1001,9 @@ function App() {
       fetchClassification();
       resetState();
       if (currentStep < total) await nextSample();
-      else alert('제외 처리 완료');
+      else alert('Exclusion completed');
     } catch {
-      alert('제외 실패');
+      alert('Exclusion failed');
     }
   };
 
@@ -1019,7 +1032,7 @@ function App() {
         <div className="header-actions">
           {annotator && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ fontSize: 12, color: '#6b7280' }}>내 진행도</span>
+              <span style={{ fontSize: 12, color: '#6b7280' }}>My Progress</span>
               <div className="progress-bar">
                 <div className="progress-fill" style={{ width: `${progressPct}%` }} />
               </div>
@@ -1032,7 +1045,7 @@ function App() {
             {currentStep} / {total}
           </span>
           <button onClick={() => setPage('admin')} className="nav-btn" style={{ background: '#4f83f3', fontSize: 12 }}>
-            📊 대시보드
+            📊 Dashboard
           </button>
           <button
             onClick={() => setPage('discussion')}
@@ -1088,7 +1101,7 @@ function App() {
         <div className="sample-sentences">
           <div className="sentence-block">
             <span className="sentence-label">Previous</span>
-            <span className="sentence-text muted">{sample.previous || '이전 문장이 없습니다.'}</span>
+            <span className="sentence-text muted">{sample.previous || 'No previous sentence.'}</span>
           </div>
           <div className="sentence-block target-block">
             <span className="sentence-label">Target</span>
@@ -1096,17 +1109,17 @@ function App() {
           </div>
           <div className="sentence-block">
             <span className="sentence-label">Next</span>
-            <span className="sentence-text muted">{sample.next || '다음 문장이 없습니다.'}</span>
+            <span className="sentence-text muted">{sample.next || 'No next sentence.'}</span>
           </div>
         </div>
       </div>
 
-      <div className="main">
-        <div style={{ flex: '0 0 320px' }}>
-          <GuidelinePanel />
-        </div>
+      <DecisionRulePanel />
 
-        <div className="card" style={{ flex: 1 }}>
+      <div className="main" style={{ alignItems: 'stretch' }}>
+        <LabelGuidePanel />
+        <div className="card" style={{ flex: 1, paddingBottom: 14, display: 'flex', flexDirection: 'column' }}>
+          <div style={{ flex: 1 }}>
           <h2 style={{ margin: '0 0 12px 0', fontSize: 16, color: '#111827' }}>Evaluation</h2>
 
           <div className="category-group">
@@ -1123,7 +1136,7 @@ function App() {
               className="nav-btn"
               style={{ width: '100%', marginBottom: 6, background: '#e5e7eb', color: '#374151' }}
             >
-              📋 샘플 목록 {jumpOpen ? '▲' : '▼'}
+              📋 Sample List {jumpOpen ? '▲' : '▼'}
             </button>
             {jumpOpen && (
               <div style={{ border: '1px solid #e5e7eb', borderRadius: 8, padding: 10, background: '#f9fafb' }}>
@@ -1228,7 +1241,7 @@ function App() {
             <div className="question">
               <p>
                 Final Label <span className="required">*</span>
-                <span style={{ fontSize: 11, color: '#d97706', marginLeft: 6 }}>(Disagree → 직접 라벨 선택)</span>
+                <span style={{ fontSize: 11, color: '#d97706', marginLeft: 6 }}>(Disagree → select your label)</span>
               </p>
               <div className="label-group">
                 {['F', 'C', 'M'].map((l) => (
@@ -1239,6 +1252,7 @@ function App() {
               </div>
             </div>
           )}
+          </div>
 
           <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
             <button className="submit-btn" onClick={submit} style={{ flex: 1 }}>
@@ -1257,9 +1271,10 @@ function App() {
                 fontSize: 13,
               }}
             >
-              🚫 제외
+              🚫 Exclude
             </button>
           </div>
+
         </div>
       </div>
     </div>
